@@ -1,0 +1,117 @@
+{
+  "clauses": [
+    {
+      "excerpt": "a nonempty finite simple connected graph",
+      "id": "graph-domain",
+      "lean_fragment": "∀ (V : Type) [Fintype V], ∀ (G : SimpleGraph V), G.Connected →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "a positive integer transmission delay \\(w(v)\\) at each vertex",
+      "id": "vertex-delays",
+      "lean_fragment": "∀ w : V → ℕ, (∀ v, 0 < w v) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every such graph with \\(w_{\\max}=2\\) satisfy",
+      "id": "exact-maximum",
+      "lean_fragment": "YuWeightedBurning.maximumDelay w = 2 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Rounds are numbered \\(1,2,\\ldots\\), and all vertices start inactive. In round \\(t\\), the calendar can choose no source or choose one vertex that is inactive at the start of the round.",
+      "id": "calendar-rounds",
+      "lean_fragment": "/-- Index `t` selects at most one source in round `t + 1`. -/\nabbrev YuWeightedBurning.Calendar (V : Type*) := ℕ → Option V",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A selected source activates in that round, and a vertex receiving fire activates in the round it receives it. A vertex \\(v\\) first activated in round \\(t\\) transmits to all its neighbors in round \\(t+w(v)\\). Activated vertices stay active.",
+      "id": "first-activation",
+      "lean_fragment": "  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u) (e : G.Adj u v)\n      (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Source selection and transmission occur concurrently.",
+      "id": "start-of-round-legality",
+      "lean_fragment": "∀ t v, S t = some v → ¬ YuWeightedBurning.ActiveBy G w S t v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.",
+      "id": "completion-minimum",
+      "lean_fragment": "∃ S : YuWeightedBurning.Calendar V, YuWeightedBurning.Legal G w S ∧\n        YuWeightedBurning.Completes G w S (Nat.ceil (Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
+      "id": "exact-ceiling",
+      "lean_fragment": "YuWeightedBurning.Completes G w S (Nat.ceil (Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-23672d20e3a6ca8c7fb4ae917cb994c2592e925c",
+  "reading": {
+    "en": {
+      "contribution": "The formal statement retains every positive graph order and every positive delay assignment with greatest delay two. A proof gives a legal calendar meeting the deadline for each instance. A disproof gives an instance for which every legal calendar misses the deadline.",
+      "credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the vertex-weighted burning process and proposed the bound in Conjecture 3.3. Tianxing Yu isolated the fixed-delay question in Question 5.2 and left this case open in the first version of his paper.",
+      "motivation": "The weighted burning conjecture fails in general. Yu asks whether its exact rounded bound still holds when the greatest transmission delay is two, even if some vertices transmit sooner.",
+      "statement": "Let \\(G\\) be a nonempty finite simple connected graph with a positive integer transmission delay \\(w(v)\\) at each vertex. Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\). Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.\n\nDoes every such graph with \\(w_{\\max}=2\\) satisfy\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
+      "title": "Vertex-weighted graph burning with maximum delay two"
+    },
+    "zh": {
+      "contribution": "形式化保留每个正整数图阶和每种最大延迟恰为二的正整数延迟配置。证明须为每个实例给出按时完成的合法日历。否证须给出一个所有合法日历都无法按时完成的实例。",
+      "credit": "Abdoli Masinan、Ataiy、Mehrabiun 和 Rahmani 提出了顶点加权燃烧模型，并在猜想 3.3 中提出该上界。Tianxing Yu 在第 5.2 问提出固定最大延迟的子问，其论文第一版将最大延迟为二的情形留作开放问题。",
+      "motivation": "顶点加权图燃烧猜想在一般情形中已有反例。Yu 追问最大传播延迟恰为二时，精确的向上取整界是否仍成立，其中部分顶点可以更早传播。",
+      "statement": "设 \\(G\\) 是非空有限简单连通图，每个顶点 \\(v\\) 都有正整数传播延迟 \\(w(v)\\)。记 \\(n=|V(G)|\\) 和 \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\)。记 \\(b_w(G)\\) 为合法点火日历能使所有顶点都已激活的最早轮次。\n\n对每个图阶 \\(n\\ge 1\\)，满足 \\(w_{\\max}=2\\) 的此类加权图是否都满足\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\n？",
+      "title": "最大延迟为二的顶点加权图燃烧上界"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-183348-09AF-WeightedGraphBurningWithMaximumDelayTwo",
+  "review_scope": {
+    "boundary_cases": "Round zero contains no activation. A source in round one is indexed by zero. Arrival on the deadline counts, and arrival during the source round permits selecting that vertex if it was inactive through the preceding round.",
+    "correspondence": {
+      "conclusion": "For each graph and weights satisfying the premises, some legal calendar activates every vertex by the natural ceiling of the square root of the order times the maximum delay.",
+      "correspondence": "For a fixed calendar, induction on activation derivations and on actual rounds gives equivalence between ActiveBy and activation by the same round. A legal finite schedule extends with empty rounds, so the deadline is equivalent to the bound on the minimum completion round.",
+      "definitions": "An option-valued calendar specifies zero or one source per round. ActiveBy gives cumulative activation through a round, Legal checks activity before the round and Completes requires activation of every vertex.",
+      "hypotheses": "The target ranges over a finite nonempty simple connected graph and an arbitrary positive natural number delay at each vertex. The supremum on the finite vertex set must equal two.",
+      "reviewer": "site-review-bULkMjUhN4uiw628fA5kVbM3SXslZQqffldBNBCSxIE",
+      "scope": "The target is the maximum-two case of the fixed-small-values clause. AF68 concerns the distinct cubic-root growth clause and uses maximum delay at least five. The model and exact bound belong to Abdoli Masinan, Ataiy, Mehrabiun and Rahmani.",
+      "source_statement": "Yu v1, Section 5, Question 5.2, page 10, asks about Conjecture 1.1 at each fixed small maximum and every order. The frozen text selects maximum two and retains the ceiling in Yu's introduction."
+    },
+    "dependencies": "The target uses the displayed Mathlib imports for simple finite graphs, finite suprema and real square roots and the natural ceiling. Its scheduling definitions are local and its statement has no external theorem or AF68 result as a premise. Lean correspondence was inspected statically.",
+    "domains": "Fintype and SimpleGraph.Connected cover every finite nonempty connected simple graph up to relabeling. The weights can vary across vertices and take values one or two, with at least one vertex of weight two.",
+    "nonvacuity": "A one-vertex graph of delay two satisfies the premises and finishes in round one. An edge with endpoint delays one and two gives a nonuniform instance. Paths with every weight two realize every positive order.",
+    "preparer": "site-publication-23672d20e3a6ca8c7fb4ae917cb994c2592e925c",
+    "reviewer": "site-review-bULkMjUhN4uiw628fA5kVbM3SXslZQqffldBNBCSxIE",
+    "source_sha256": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c",
+    "target_digest": "a4e82127451717bbfb22d2577632805b324403816e16da0077c59b55d0437b12"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Tianxing Yu"
+    ],
+    "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 2",
+    "path": "README.md",
+    "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 2 for all graph orders in Question 5.2 and left this case open in v1.",
+    "revision": "23672d20e3a6ca8c7fb4ae917cb994c2592e925c",
+    "sha256": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c"
+  },
+  "source_digest": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c",
+  "sources": {
+    "README.md": {
+      "sha256": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Real.Sqrt\nimport Mathlib.Analysis.SpecialFunctions.Pow.Real\nimport Mathlib.Combinatorics.SimpleGraph.Acyclic\nimport Mathlib.Data.Fintype.BigOperators\n\n\n\n/-- Index `t` selects at most one source in round `t + 1`. -/\nabbrev YuWeightedBurning.Calendar (V : Type*) := ℕ → Option V\n\n/-- Activation through a round, with the delay charged at the sending vertex. -/\ninductive YuWeightedBurning.ActiveBy {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) :\n    ℕ → V → Prop\n  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u) (e : G.Adj u v)\n      (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n\n/-- At the start of round `t + 1`, only activation through round `t` counts. -/\ndef YuWeightedBurning.Legal {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) : Prop :=\n  ∀ t v, S t = some v → ¬ YuWeightedBurning.ActiveBy G w S t v\n\ndef YuWeightedBurning.Completes {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) (r : ℕ) :\n    Prop :=\n  ∀ v, YuWeightedBurning.ActiveBy G w S r v\n\ndef YuWeightedBurning.maximumDelay {V : Type*} [Fintype V] (w : V → ℕ) : ℕ :=\n  Finset.univ.sup w\n\n\n\n/-- The exact ceiling for every graph order at the specified maximum delay. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Fintype V], ∀ (G : SimpleGraph V), G.Connected →\n    ∀ w : V → ℕ, (∀ v, 0 < w v) →\n      YuWeightedBurning.maximumDelay w = 2 →\n      ∃ S : YuWeightedBurning.Calendar V, YuWeightedBurning.Legal G w S ∧\n        YuWeightedBurning.Completes G w S (Nat.ceil (Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))))\n",
+    "state": "preparing",
+    "target_digest": "a4e82127451717bbfb22d2577632805b324403816e16da0077c59b55d0437b12"
+  },
+  "target_id": "proposition"
+}
