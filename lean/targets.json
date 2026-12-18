@@ -12,18 +12,6 @@
   "targets": {
     "proposition": {
       "kind": "open-question",
-      "state": "preparing",
-      "target_digest": "a4e82127451717bbfb22d2577632805b324403816e16da0077c59b55d0437b12",
-      "source": {
-        "revision": "23672d20e3a6ca8c7fb4ae917cb994c2592e925c",
-        "path": "README.md",
-        "sha256": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c",
-        "authors": [
-          "Tianxing Yu"
-        ],
-        "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 2",
-        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 2 for all graph orders in Question 5.2 and left this case open in v1."
-      },
       "reading": {
         "en": {
           "statement": "Let \\(G\\) be a nonempty finite simple connected graph with a positive integer transmission delay \\(w(v)\\) at each vertex. Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\). Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.\n\nDoes every such graph with \\(w_{\\max}=2\\) satisfy\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
@@ -35,7 +23,43 @@
           "title": "最大延迟为二的顶点加权图燃烧上界",
           "value": "形式化保留所有图阶，以及最大值为指定数的全部正整数顶点延迟配置。正命题断言每个实例都存在按时完成的合法点火日历。否命题断言存在一个无法按时完成的实例。"
         }
-      }
+      },
+      "review": {
+        "boundary_cases": "Round zero contains no activation. A source in round one is indexed by zero. Arrival on the deadline counts, and arrival during the source round permits selecting that vertex if it was inactive through the preceding round.",
+        "correspondence": {
+          "conclusion": "For each graph and weights satisfying the premises, some legal calendar activates every vertex by the natural ceiling of the square root of the order times the maximum delay.",
+          "correspondence": "For a fixed calendar, induction on activation derivations and on actual rounds gives equivalence between ActiveBy and activation by the same round. A legal finite schedule extends with empty rounds, so the deadline is equivalent to the bound on the minimum completion round.",
+          "definitions": "An option-valued calendar specifies zero or one source per round. ActiveBy gives cumulative activation through a round, Legal checks activity before the round and Completes requires activation of every vertex.",
+          "hypotheses": "The target ranges over a finite nonempty simple connected graph and an arbitrary positive natural number delay at each vertex. The supremum on the finite vertex set must equal two.",
+          "reviewer": "site-review-bULkMjUhN4uiw628fA5kVbM3SXslZQqffldBNBCSxIE",
+          "scope": "The target is the maximum-two case of the fixed-small-values clause. AF68 concerns the distinct cubic-root growth clause and uses maximum delay at least five. The model and exact bound belong to Abdoli Masinan, Ataiy, Mehrabiun and Rahmani.",
+          "source_statement": "Yu v1, Section 5, Question 5.2, page 10, asks about Conjecture 1.1 at each fixed small maximum and every order. The frozen text selects maximum two and retains the ceiling in Yu's introduction."
+        },
+        "dependencies": "The target uses the displayed Mathlib imports for simple finite graphs, finite suprema and real square roots and the natural ceiling. Its scheduling definitions are local and its statement has no external theorem or AF68 result as a premise. Lean correspondence was inspected statically.",
+        "domains": "Fintype and SimpleGraph.Connected cover every finite nonempty connected simple graph up to relabeling. The weights can vary across vertices and take values one or two, with at least one vertex of weight two.",
+        "evidence": {
+          "audit_sha256": "d39e29c2ea463db4a05522da78801e0d44d1591c10c100fedfd050f10c9427dc",
+          "owner_pull_request": 1,
+          "proposal_sha256": "cbd6ee84c70a62cfeb3af387a6aa42ed3498ba8725a6f17b0d9b13255dca97b0"
+        },
+        "nonvacuity": "A one-vertex graph of delay two satisfies the premises and finishes in round one. An edge with endpoint delays one and two gives a nonuniform instance. Paths with every weight two realize every positive order.",
+        "preparer": "site-publication-23672d20e3a6ca8c7fb4ae917cb994c2592e925c",
+        "reviewer": "site-review-bULkMjUhN4uiw628fA5kVbM3SXslZQqffldBNBCSxIE",
+        "source_sha256": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c",
+        "target_digest": "a4e82127451717bbfb22d2577632805b324403816e16da0077c59b55d0437b12"
+      },
+      "source": {
+        "authors": [
+          "Tianxing Yu"
+        ],
+        "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 2",
+        "path": "README.md",
+        "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 2 for all graph orders in Question 5.2 and left this case open in v1.",
+        "revision": "23672d20e3a6ca8c7fb4ae917cb994c2592e925c",
+        "sha256": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c"
+      },
+      "state": "ready",
+      "target_digest": "a4e82127451717bbfb22d2577632805b324403816e16da0077c59b55d0437b12"
     }
   }
 }
