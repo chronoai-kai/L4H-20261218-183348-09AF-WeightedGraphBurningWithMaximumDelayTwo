@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "A singleton graph is connected and has order one. An empty type cannot meet the connectivity premise or have maximum delay two.",
+      "clause": "graph-domain",
+      "conclusion": "Every graph in this domain must admit a schedule for each qualifying delay assignment. Relabeling a finite graph preserves the instance.",
+      "definitions": "SimpleGraph carries symmetry and irreflexivity, Fintype gives the order as Fintype.card V, and Connected includes nonemptiness and reachability.",
+      "dependencies": "The graph domain uses Mathlib SimpleGraph and Fintype concepts. No assumption of being a tree or having a Hamiltonian path enters.",
+      "hypotheses": "Connected supplies exactly the connectivity requirement and rules out the empty graph without requiring a separate explicit graph-order premise.",
+      "nonvacuity": "For every positive order a path exists, and the constant assignment two makes that path a graph to which the target applies.",
+      "quantifiers": "The statement quantifies all finite vertex types and all simple graphs on each type, with no lower cutoff beyond nonemptiness.",
+      "scope_and_credit": "Yu's Section 2 specifies finite simple connected graphs, and Question 5.2 explicitly includes all graph orders for the fixed values.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A singleton can satisfy the premises with weight two. On an edge the endpoints can have weights one and two in either order.",
+      "clause": "vertex-delays",
+      "conclusion": "The deadline guarantee therefore applies both to all-two assignments and to mixtures of one and two having at least one two.",
+      "definitions": "A function into the naturals with strict positivity represents precisely the positive integer transmission delays used by the source.",
+      "dependencies": "The clause uses the natural-number function space and order. The finite supremum interacts with the function through the separate maximum premise.",
+      "hypotheses": "The separate maximum premise bounds each value by two, while strict positivity excludes zero and no equality between distinct vertices is imposed.",
+      "nonvacuity": "The constant function two satisfies positivity on every eligible graph, and a two-vertex edge witnesses nonconstant delays.",
+      "quantifiers": "Each graph is followed by universal quantification over weight functions, and the positivity premise quantifies each vertex separately.",
+      "scope_and_credit": "Yu's introduction attributes positive per-vertex transmission delays to Abdoli Masinan, Ataiy, Mehrabiun and Rahmani, Definition 2.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "All-one weights fall outside the equality, all-two weights qualify and any delay of three or more violates the equality.",
+      "clause": "exact-maximum",
+      "conclusion": "The number used in the deadline is this same greatest delay. Under the equality the ceiling therefore equals the ceiling of the square root of twice the order.",
+      "definitions": "Finset.univ.sup w is the greatest delay on this nonempty finite domain, so equality to two entails a vertex of weight two.",
+      "dependencies": "Finite supremum on the natural numbers gives the maximum without invoking an external result about the burning process.",
+      "hypotheses": "Every delay is positive and at most two and some delay equals two. This exhausts the maximum-two premise in the prose.",
+      "nonvacuity": "The singleton with weight two and the connected edge with delays one and two both meet the exact maximum condition.",
+      "quantifiers": "The equality restricts each universally quantified weight assignment on the whole vertex set and applies independently of the graph order.",
+      "scope_and_credit": "The fixed value comes from Yu's Question 5.2. AF68's uniform delays are 2q+1 for q at least two, so its growth-clause witnesses lie outside this premise.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Index zero corresponds to round one. A blank round is allowed before or between choices, and an all-blank calendar never activates a vertex.",
+      "clause": "calendar-rounds",
+      "conclusion": "Every legal finite schedule extends to this calendar type by assigning none after its last round. Restricting a calendar recovers its finite schedule through the deadline.",
+      "definitions": "S t equal to some vertex selects precisely one vertex in round t plus one. S t equal to none represents a round with no chosen source.",
+      "dependencies": "The indexing is realized by Nat, Option and the source constructor. Legality uses the independently displayed start-of-round test.",
+      "hypotheses": "Every source starts at a positive round, and a positive sender delay ensures activation cannot derive at round zero by transmission.",
+      "nonvacuity": "Selecting one vertex at index zero and taking none at every later index gives a legal calendar on each nonempty graph.",
+      "quantifiers": "The witness is a single calendar for the whole graph and assigns one optional vertex to each natural-number index.",
+      "scope_and_credit": "The optional source convention matches the source's at-most-one rule and Yu's proof of Proposition 2.1 explicitly permits skipping a round.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "On an edge, igniting a delay-two endpoint in round one first activates its neighbor in round three if no other source acts. The neighbor can have delay one.",
+      "clause": "first-activation",
+      "conclusion": "The inequalities express persistence through later rounds and include exact arrivals. Later derivation witnesses for a sender only certify cumulative activity and imply no new activation events.",
+      "definitions": "Induction on a derivation shows soundness because actual sender activation by t implies its first activation a is at most t and hence a plus its delay is at most t plus its delay. Induction on actual rounds proves completeness by using the actual first sender round for each receipt.",
+      "dependencies": "The two local ActiveBy constructors and simple graph adjacency give the entire recursive semantics over natural rounds.",
+      "hypotheses": "The edge is G.Adj u v and the delay charged is w u at the sending vertex. Positivity places every actual sending event strictly after the sender's first activation.",
+      "nonvacuity": "On the very same edge, igniting the delay-one endpoint in round one activates the delay-two endpoint in round two.",
+      "quantifiers": "Each constructor can be applied at any suitable round and to any eligible vertex or adjacent pair of vertices.",
+      "scope_and_credit": "The rule comes from Definition 2.1 as stated in Yu's introduction and applies to all weights in this fixed-maximum case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "After igniting the delay-one endpoint of an edge in round one, the other endpoint can legally be chosen in round two even though the fire reaches it then. A further choice of that endpoint in round three is illegal.",
+      "clause": "start-of-round-legality",
+      "conclusion": "The witness enforces legal source choices without changing the independently derived set of vertices activated in each round.",
+      "definitions": "At the start of round t plus one, previous activation means exactly ActiveBy through t. Logical negation tests that the selected vertex was inactive at that point.",
+      "dependencies": "Calendar indexing, the through-round ActiveBy predicate and negation together implement the concurrent start-state rule.",
+      "hypotheses": "A chosen vertex must be inactive before the round begins. A vertex receiving fire in the same round can also be chosen.",
+      "nonvacuity": "The very first source choice always passes the prior-activation test because activation through round zero is impossible.",
+      "quantifiers": "Every calendar choice at every index is checked for the specific vertex that the calendar selects.",
+      "scope_and_credit": "Yu's introduction explicitly states both start-of-round inactivity and concurrent selection and transmission, citing the original Definition 2.1.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Activation in the deadline round suffices. A nonempty graph cannot complete in round zero, and completed calendars can remain blank indefinitely.",
+      "clause": "completion-minimum",
+      "conclusion": "If the minimum is at most the deadline, its witnessing calendar remains complete at the deadline by persistence. Conversely, a legal calendar complete at that deadline bounds the minimum from above.",
+      "definitions": "The burning number is the minimum completion round among legal calendars. Completes quantifies end-of-round activity and the existential at the specified deadline expresses the inequality on that minimum.",
+      "dependencies": "The argument uses the local Legal, ActiveBy and Completes definitions, connectivity for paths and finiteness for a common terminal round.",
+      "hypotheses": "A calendar chosen as a witness must pass Legal on every selected round. Finite legal schedules extend by none, and later choices cannot change activity before the deadline.",
+      "nonvacuity": "Starting a single vertex in round one and following finite paths gives finite arrival times. Taking their maximum over the finite vertex set yields a legal completion round and establishes existence of the minimum.",
+      "quantifiers": "The schedule is existential for each admissible graph and assignment. Within Completes, activation by the deadline is universal over vertices.",
+      "scope_and_credit": "Yu defines the weighted burning number as the minimum completion round of a legal schedule in Section 1, using the original burning process.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At order two the product is four and the deadline is exactly two. At orders one and three the products are two and six and their deadlines are respectively two and three.",
+      "clause": "exact-ceiling",
+      "conclusion": "The formula is the exact ceiling from Conjecture 1.1. There is no additive allowance, multiplicative slack or sufficiently-large-order threshold.",
+      "definitions": "Fintype.card V supplies graph order, maximumDelay supplies the maximum delay, Real.sqrt applies to their real product and Nat.ceil rounds the result up to a natural round.",
+      "dependencies": "This expression uses Mathlib real square root, coercions and natural ceiling, with the local completion predicate evaluated at the result.",
+      "hypotheses": "Graph order is positive by connected nonemptiness, and the maximum delay is two. Their product lies in the real square root's positive domain.",
+      "nonvacuity": "The threshold is a finite positive round on every instance, and a singleton of weight two completes in round one within it.",
+      "quantifiers": "The deadline applies pointwise to every graph and weight assignment admitted by the universal graph and weight quantifiers.",
+      "scope_and_credit": "The bound is the original authors' Conjecture 3.3, restated as Yu's Conjecture 1.1. The selected maximum-two specialization is Yu's Question 5.2.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "cbd6ee84c70a62cfeb3af387a6aa42ed3498ba8725a6f17b0d9b13255dca97b0",
+  "repository": "lean4human/L4H-20261218-183348-09AF-WeightedGraphBurningWithMaximumDelayTwo",
+  "reviewer_operation": "site-review-bULkMjUhN4uiw628fA5kVbM3SXslZQqffldBNBCSxIE",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The frozen statement and assumptions preserve the graph domain, each positive vertex delay, exact maximum two, round-zero inactivity, at most one optional legal source, concurrent source selection and first-activation transmissions, persistent activity and completion by the exact ceiling at every order. Yu v1 Section 1 and Section 2 give the model, graph convention and Conjecture 1.1. Question 5.2 and the following paragraph isolate and leave open this value in that version. The other fixed values and AF68's separate growth clause are outside the selected case. The bilingual portal fields agree with the README, and the 30 delimited formula instances rendered with the portal-pinned KaTeX 0.19.1.",
+  "source_digest": "5bcb18d2eb0c3ca77fc16524e4dfcf1c2398e4015130bf1451ccca81d68b528c",
+  "target_id": "proposition"
+}
