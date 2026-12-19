@@ -40,7 +40,7 @@ private theorem advanceBackward (steps : ∀ i, f i = f (i + 1) ∨ G.Adj (f i) 
     have finish := ih atPrevious
     rwa [Nat.succ_mul, show r + (d * W + W) = r + W + d * W by omega]
 
-private theorem reach_of_center {S : Calendar V} {k j i center : ℕ}
+theorem reach_of_center {S : Calendar V} {k j i center : ℕ}
     (steps : ∀ i, f i = f (i + 1) ∨ G.Adj (f i) (f (i + 1)))
     (delay : ∀ v, w v ≤ W) (hj : j < k) (source : S (k - 1 - j) = some (f center))
     (lower : i ≤ center + j / W) (upper : center ≤ i + j / W) :

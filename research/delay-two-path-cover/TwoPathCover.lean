@@ -2,14 +2,14 @@ import WalkCalendar
 
 namespace YuWeightedBurning
 
-private theorem walk_steps {V : Type*} {G : SimpleGraph V} {a b : V} (p : G.Walk a b)
+theorem walk_steps {V : Type*} {G : SimpleGraph V} {a b : V} (p : G.Walk a b)
     (i : ℕ) : p.getVert i = p.getVert (i + 1) ∨ G.Adj (p.getVert i) (p.getVert (i + 1)) := by
   by_cases hi : i < p.length
   · exact Or.inr (p.adj_getVert_succ hi)
   · exact Or.inl ((p.getVert_of_length_le (i := i) (by omega)).trans
       (p.getVert_of_length_le (i := i + 1) (by omega)).symm)
 
-private theorem index_of_mem_support {V : Type*} {G : SimpleGraph V} {a b v : V}
+theorem index_of_mem_support {V : Type*} {G : SimpleGraph V} {a b v : V}
     (p : G.Walk a b) (h : v ∈ p.support) : ∃ i < p.length + 1, p.getVert i = v := by
   classical
   refine ⟨p.support.idxOf v, ?_, p.getVert_support_idxOf h⟩
