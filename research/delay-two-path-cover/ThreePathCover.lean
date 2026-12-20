@@ -3,9 +3,9 @@ import TwoPathCover
 
 namespace YuWeightedBurning
 
-/-- Three vertex-disjoint paths give the conjectured deadline when the deadline
-is odd and at least seven, or when each path has at least three vertices. -/
-theorem ceiling_of_three_disjoint_paths {V : Type*} [Fintype V] {G : SimpleGraph V}
+/-- Three disjoint paths give the deadline when the original size conditions hold,
+or when the first path is short and the remaining paths meet the packing bounds. -/
+theorem ceiling_of_three_disjoint_paths_with_short_paths {V : Type*} [Fintype V] {G : SimpleGraph V}
     {w : V → ℕ} (delays : ∀ v, w v ≤ 2)
     {a b c d e f : V} (p : G.Walk a b) (q : G.Walk c d) (s : G.Walk e f)
     (hp : p.IsPath) (hq : q.IsPath) (hs : s.IsPath)
@@ -14,12 +14,16 @@ theorem ceiling_of_three_disjoint_paths {V : Type*} [Fintype V] {G : SimpleGraph
     (qs : ∀ v, v ∈ q.support → v ∉ s.support)
     (covers : ∀ v, v ∈ p.support ∨ v ∈ q.support ∨ v ∈ s.support) :
     let k := ⌈Real.sqrt ((Fintype.card V : ℝ) * 2)⌉₊
-    7 ≤ k → (k % 2 = 1 ∨ 2 ≤ p.length ∧ 2 ≤ q.length ∧ 2 ≤ s.length) →
+    ((7 ≤ k ∧ (k % 2 = 1 ∨ 2 ≤ p.length ∧ 2 ≤ q.length ∧ 2 ≤ s.length)) ∨
+      (6 ≤ k ∧ p.length = 0 ∧ 2 ≤ q.length ∧ 2 ≤ s.length) ∨
+      (9 ≤ k ∧ p.length = 1 ∧ 4 ≤ q.length ∧ 4 ≤ s.length)) →
     ∃ S : Calendar V, Legal G w S ∧ Completes G w S k := by
   classical
   let k := ⌈Real.sqrt ((Fintype.card V : ℝ) * 2)⌉₊
-  change 7 ≤ k → (k % 2 = 1 ∨ 2 ≤ p.length ∧ 2 ≤ q.length ∧ 2 ≤ s.length) → _
-  intro deadline condition
+  change ((7 ≤ k ∧ (k % 2 = 1 ∨ 2 ≤ p.length ∧ 2 ≤ q.length ∧ 2 ≤ s.length)) ∨
+    (6 ≤ k ∧ p.length = 0 ∧ 2 ≤ q.length ∧ 2 ≤ s.length) ∨
+    (9 ≤ k ∧ p.length = 1 ∧ 4 ≤ q.length ∧ 4 ≤ s.length)) → _
+  intro condition
   have sqrtLe : Real.sqrt ((Fintype.card V : ℝ) * 2) ≤ k := Nat.le_ceil _
   have square := Real.sq_sqrt (show 0 ≤ (Fintype.card V : ℝ) * 2 by positivity)
   have nLe : Fintype.card V * 2 ≤ k ^ 2 := by
@@ -50,23 +54,49 @@ theorem ceiling_of_three_disjoint_paths {V : Type*} [Fintype V] {G : SimpleGraph
     · obtain ⟨j, hj, hv⟩ := index_of_mem_support s right
       exact ⟨2, j, hj, hv⟩
   change ∃ S : Calendar V, Legal G w S ∧ Completes G w S k
-  refine delay_two_of_three_covering_walks (k := k) ![p.getVert, q.getVert, s.getVert]
+  refine legal_calendar_of_three_covering_walks (k := k) ![p.getVert, q.getVert, s.getVert]
     ?_ delays coverIndices ?_
   · intro side i
     fin_cases side
     · exact walk_steps p i
     · exact walk_steps q i
     · exact walk_steps s i
-  · rcases condition with odd | ⟨longP, longQ, longS⟩
-    · right
-      have h := walkCapacity_identity (by decide : 0 < 2) k
-      rw [odd] at h
-      norm_num at h
-      exact ⟨by omega, by omega, by omega, by omega, by omega⟩
-    · left
-      have cap := sq_le_weighted_walkCapacity (by decide : 0 < 2) k
-      exact ⟨deadline, by omega, by omega, by omega, by omega⟩
+  · have cap := sq_le_weighted_walkCapacity (by decide : 0 < 2) k
+    have bound : p.length + 1 + (q.length + 1) + (s.length + 1) ≤ walkCapacity 2 k := by
+      omega
+    rcases condition with ⟨deadline, odd | ⟨longP, longQ, longS⟩⟩ |
+        ⟨deadline, first, second, third⟩ | ⟨deadline, first, second, third⟩
+    · have excess := walkCapacity_identity (by decide : 0 < 2) k
+      rw [odd] at excess
+      norm_num at excess
+      exact three_paths_fit_with_slack (by omega) (by omega) (by omega) (by omega) (by omega)
+    · exact three_paths_fit_at_capacity deadline (by omega) (by omega) (by omega) bound
+    · have h : p.length + 1 = 1 := by omega
+      rw [h]
+      exact three_paths_fit_with_singleton deadline (by omega) (by omega) (by omega)
+    · have h : p.length + 1 = 2 := by omega
+      rw [h]
+      exact three_paths_fit_with_two_vertices deadline (by omega) (by omega) (by omega)
+
+/-- Three vertex-disjoint paths give the deadline under the original size conditions. -/
+theorem ceiling_of_three_disjoint_paths {V : Type*} [Fintype V] {G : SimpleGraph V}
+    {w : V → ℕ} (delays : ∀ v, w v ≤ 2)
+    {a b c d e f : V} (p : G.Walk a b) (q : G.Walk c d) (s : G.Walk e f)
+    (hp : p.IsPath) (hq : q.IsPath) (hs : s.IsPath)
+    (pq : ∀ v, v ∈ p.support → v ∉ q.support)
+    (ps : ∀ v, v ∈ p.support → v ∉ s.support)
+    (qs : ∀ v, v ∈ q.support → v ∉ s.support)
+    (covers : ∀ v, v ∈ p.support ∨ v ∈ q.support ∨ v ∈ s.support) :
+    let k := ⌈Real.sqrt ((Fintype.card V : ℝ) * 2)⌉₊
+    7 ≤ k → (k % 2 = 1 ∨ 2 ≤ p.length ∧ 2 ≤ q.length ∧ 2 ≤ s.length) →
+    ∃ S : Calendar V, Legal G w S ∧ Completes G w S k := by
+  dsimp only
+  intro enough condition
+  exact ceiling_of_three_disjoint_paths_with_short_paths delays p q s hp hq hs pq ps qs covers
+    (Or.inl ⟨enough, condition⟩)
 
 end YuWeightedBurning
 
 #print axioms YuWeightedBurning.ceiling_of_three_disjoint_paths
+
+#print axioms YuWeightedBurning.ceiling_of_three_disjoint_paths_with_short_paths

@@ -172,7 +172,81 @@ theorem three_paths_fit_with_slack {k a b c : ℕ}
   have exactCap : a + b + c' + 1 = walkCapacity 2 k := by dsimp [c']; omega
   exact fits_mono (fits_with_slack k hk a b c' ha hb (hc.trans increase) exactCap) le_rfl le_rfl increase
 
+
+private def checkShortBase (k total first minimum : ℕ) : Bool :=
+  (List.range (total - first + 1)).all fun second =>
+    let third := total - first - second
+    !(minimum ≤ second && minimum ≤ third) || fits k first second third
+
+private theorem short_base_sound {k total first minimum second third : ℕ}
+    (check : checkShortBase k total first minimum = true)
+    (secondLarge : minimum ≤ second) (thirdLarge : minimum ≤ third)
+    (sum : first + second + third = total) : ThreePathFits k first second third := by
+  have result := List.all_eq_true.mp check second (List.mem_range.mpr (by omega))
+  have remaining : total - first - second = third := by omega
+  rw [remaining] at result
+  exact fits_sound (by simpa [secondLarge, thirdLarge] using result)
+
+private theorem fits_short {base first minimum : ℕ}
+    (baseLarge : 6 ≤ base) (short : first + 2 * minimum ≤ base + 3)
+    (check : checkShortBase base (walkCapacity 2 base) first minimum = true)
+    (k : ℕ) (enough : base ≤ k) :
+    ∀ second third, minimum ≤ second → minimum ≤ third →
+      first + second + third = walkCapacity 2 k → ThreePathFits k first second third := by
+  induction k, enough using Nat.le_induction with
+  | base => exact fun _ _ => short_base_sound check
+  | succ k enough ih =>
+    intro second third secondLarge thirdLarge sum
+    have square := sq_le_weighted_walkCapacity (by decide : 0 < 2) (k + 1)
+    have product := Nat.mul_le_mul_right (k + 1) (show 7 ≤ k + 1 by omega)
+    rw [← pow_two] at product
+    have width := width_le k
+    have large : 2 * (delayTwoWidth k + minimum) ≤ second + third + 1 := by omega
+    rw [walkCapacity_succ] at sum
+    change first + second + third = walkCapacity 2 k + delayTwoWidth k at sum
+    by_cases room : delayTwoWidth k + minimum ≤ second
+    · obtain ⟨x, y, z, slots, h₁, h₂, h₃⟩ :=
+        ih (second - delayTwoWidth k) third (by omega) thirdLarge (by omega)
+      exact ⟨x, y + delayTwoWidth k, z, slots.middle, h₁, by omega, h₃⟩
+    · obtain ⟨x, y, z, slots, h₁, h₂, h₃⟩ :=
+        ih second (third - delayTwoWidth k) secondLarge (by omega) (by omega)
+      exact ⟨x, y, z + delayTwoWidth k, slots.right, h₁, h₂, by omega⟩
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 30000000 in
+private theorem singleton_base : checkShortBase 6 (walkCapacity 2 6) 1 3 = true := by decide
+
+set_option maxRecDepth 30000 in
+set_option maxHeartbeats 60000000 in
+private theorem two_vertex_base : checkShortBase 9 (walkCapacity 2 9) 2 5 = true := by decide
+
+/-- Three paths fit from six slots when one is a singleton and the others have
+at least three vertices. -/
+theorem three_paths_fit_with_singleton {k b c : ℕ}
+    (hk : 6 ≤ k) (hb : 3 ≤ b) (hc : 3 ≤ c) (bound : 1 + b + c ≤ walkCapacity 2 k) :
+    ThreePathFits k 1 b c := by
+  let final := walkCapacity 2 k - 1 - b
+  have increase : c ≤ final := by dsimp [final]; omega
+  have sum : 1 + b + final = walkCapacity 2 k := by dsimp [final]; omega
+  exact fits_mono (fits_short (by decide) (by decide) singleton_base k hk b final hb
+    (hc.trans increase) sum) le_rfl le_rfl increase
+
+/-- Three paths fit from nine slots when one has two vertices and the others
+have at least five vertices. -/
+theorem three_paths_fit_with_two_vertices {k b c : ℕ}
+    (hk : 9 ≤ k) (hb : 5 ≤ b) (hc : 5 ≤ c) (bound : 2 + b + c ≤ walkCapacity 2 k) :
+    ThreePathFits k 2 b c := by
+  let final := walkCapacity 2 k - 2 - b
+  have increase : c ≤ final := by dsimp [final]; omega
+  have sum : 2 + b + final = walkCapacity 2 k := by dsimp [final]; omega
+  exact fits_mono (fits_short (by decide) (by decide) two_vertex_base k hk b final hb
+    (hc.trans increase) sum) le_rfl le_rfl increase
+
 end YuWeightedBurning
 
 #print axioms YuWeightedBurning.three_paths_fit_at_capacity
 #print axioms YuWeightedBurning.three_paths_fit_with_slack
+
+
+#print axioms YuWeightedBurning.three_paths_fit_with_singleton
+#print axioms YuWeightedBurning.three_paths_fit_with_two_vertices

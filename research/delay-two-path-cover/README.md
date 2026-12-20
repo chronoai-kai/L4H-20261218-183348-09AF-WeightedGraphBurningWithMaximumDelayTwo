@@ -19,3 +19,12 @@ Lean extends the deadline to graphs covered by three vertex-disjoint paths, with
 For a tight example, let vertex 0 be joined to four arms on consecutive vertex lists $1,\ldots,7$, $8,\ldots,15$, $16,\ldots,23$, and $24,\ldots,31$. A path through 0 covers the second and third arms, leaving two paths of sizes 8 and 7. The widths split as $17=7+5+5$, $8=3+3+1+1$, and $7=7$. Direct propagation at delay two verifies the eight legal ignitions $12,4,16,21,25,28,30,31$. The last activation is in round 8. Two disjoint paths cannot cover this tree because a path through 0 can cover at most two arms and a second disjoint path can cover at most one remaining arm.
 
 After the modules above, compile `ThreePathCapacity`, `ThreePathCalendar`, and `ThreePathCover` with the same flags and pinned Mathlib. Both capacity theorems and the calendar theorems passed with the same three axioms. The general connected-graph question remains open.
+
+
+### Covers with a short path
+
+The theorem also applies when $k\ge6$ and the cover consists of a singleton and two paths with at least three vertices each. If the first path has two vertices, the theorem applies for $k\ge9$ with at least five vertices on each of the other paths. Both cases allow the full slot capacity.
+
+Reserve the short path's allocation in the base table. The other two paths can absorb every subsequent largest slot while keeping their minimum lengths. For a singleton and lengths 7 and 10 at deadline 6, the widths $1,1,3,3,5,5$ split as $1$, $1+3+3$, and $5+5$. For lengths 2, 9, and 39 at deadline 10, allocate both unit slots to the first path and one width-nine slot to the second path. The remaining widths sum to 39.
+
+The same Lean command sequence checks the new cases and the original theorem. The additional declarations use the same three axioms.
