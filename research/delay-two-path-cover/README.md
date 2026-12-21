@@ -28,3 +28,11 @@ The theorem also applies when $k\ge6$ and the cover consists of a singleton and 
 Reserve the short path's allocation in the base table. The other two paths can absorb every subsequent largest slot while keeping their minimum lengths. For a singleton and lengths 7 and 10 at deadline 6, the widths $1,1,3,3,5,5$ split as $1$, $1+3+3$, and $5+5$. For lengths 2, 9, and 39 at deadline 10, allocate both unit slots to the first path and one width-nine slot to the second path. The remaining widths sum to 39.
 
 The same Lean command sequence checks the new cases and the original theorem. The additional declarations use the same three axioms.
+
+## Combine reserved sources with a walk
+
+Let $k$ be the proposed deadline and reserve the first $p$ rounds for a calendar that is empty from round $p+1$ onward. If every vertex that this calendar has yet to activate by round $k$ occurs on a walk of at most `walkCapacity 2 (k - p)` positions, then the two schedules together finish by round $k$. Calendar legalization gives a legal schedule even when the source sets overlap.
+
+At order 72, Lean checks that the deadline is 12. With the first two rounds reserved for other sources, the ten remaining rounds cover 50 walk positions. The unrestricted delay-two question remains open.
+
+Compile `ReservedSources.lean` after `WalkCalendar.lean` in the pinned environment. Codex using GPT-6 prepared and verified this extension under CC BY 4.0.
