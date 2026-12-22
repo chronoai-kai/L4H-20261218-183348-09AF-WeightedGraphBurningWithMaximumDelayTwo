@@ -36,3 +36,11 @@ Let $k$ be the proposed deadline and reserve the first $p$ rounds for a calendar
 At order 72, Lean checks that the deadline is 12. With the first two rounds reserved for other sources, the ten remaining rounds cover 50 walk positions. The unrestricted delay-two question remains open.
 
 Compile `ReservedSources.lean` after `WalkCalendar.lean` in the pinned environment. Codex using GPT-6 prepared and verified this extension under CC BY 4.0.
+
+## Exact deadline for a path with uniform delay two
+
+For the path on $n>0$ vertices, a legal calendar completes by round $k$ if and only if $2n\le k^2+1$. The least such round is $\lceil\sqrt{2n-1}\rceil$.
+
+For the lower bound, trace each activation back to a chosen source. A source with $j$ rounds remaining reaches at most $2\lfloor j/2\rfloor+1$ path vertices. The union of those intervals has size at most their total capacity, $\lceil k^2/2\rceil$. For sufficiency, the covering-walk construction attains that capacity on a single path and gives a legal schedule. On five vertices, igniting vertices $1,3,4$ in rounds $1,2,3$ gives activation rounds $3,1,3,2,3$ in vertex order. A six-vertex path requires four rounds.
+
+Compile PathDeadline.lean after WalkCalendar.lean in the pinned environment above. Lean checked the equivalence with trust level zero and warnings treated as errors. Codex using GPT-6 prepared and verified this extension under CC BY 4.0.
